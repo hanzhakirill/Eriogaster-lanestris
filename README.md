@@ -83,6 +83,7 @@ redhub-desktop/
   "tags": ["Art", "Tools"],
   "has_binaries": false,
   "permissions": ["fs.read", "fs.write"]
+  "description": "Описание проекта"
 }
 ```
 
