@@ -1,0 +1,49 @@
+:root {
+  --bg-main: #fdf6e3;
+  --bg-panel: #f4ebd0;
+  --bg-pill: #ffffff;
+  --bg-pill-hover: #fde047;
+  --text-main: #111827;
+  --text-muted: #4b5563;
+  --accent: #ec4899;
+  --border-color: #111827;
+}
+
+* {
+  font-weight: 700 !important;
+}
+
+.titlebar {
+  background-color: #fde047 !important;
+  border-bottom: 3px solid #111827 !important;
+}
+
+.sidebar {
+  border-right: 3px solid #111827 !important;
+  background-color: #a7f3d0 !important;
+}
+
+/* Карточки и капсулы с жесткими черными тенями */
+.package-pill {
+  border-radius: 10px !important;
+  border: 2px solid #111827 !important;
+  box-shadow: 4px 4px 0px #111827 !important;
+  transition: transform 0.1s, box-shadow 0.1s !important;
+}
+
+.package-pill:hover {
+  transform: translate(-2px, -2px) !important;
+  box-shadow: 6px 6px 0px #111827 !important;
+}
+
+.launch-btn {
+  background-color: #ec4899 !important;
+  color: #ffffff !important;
+  border: 2px solid #111827 !important;
+  border-radius: 6px !important;
+}
+
+.news-title {
+  text-transform: uppercase !important;
+  text-shadow: 3px 3px 0px #fde047 !important;
+}

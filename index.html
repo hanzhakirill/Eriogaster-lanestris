@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>RedHub</title>
+  <link id="custom-theme" rel="stylesheet" href="themes/default.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="titlebar">
+    <div class="menu-items">
+      <span id="btn-home">Home</span>
+      <span id="btn-library">Packages</span>
+      <span id="btn-themes">Themes</span>
+    </div>
+
+
+    <div class="window-controls">
+      <button id="btn-min">—</button>
+      <button id="btn-max">□</button>
+      <button id="btn-close">✕</button>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="section-header">
+        <span>Packages</span>
+        <span id="add-package-btn" style="cursor: pointer;">+</span>
+      </div>
+      <div id="packages-list" class="packages-list"></div>
+
+      <div class="section-header">
+        <span>Addons</span>
+        <span id="add-addon-btn" style="cursor: pointer;">+</span>
+      </div>
+      <div id="addons-list" class="packages-list"></div>
+    </aside>
+
+    <main id="main-workspace" class="workspace">
+      <h1 class="news-title">&gt;Latest news!</h1>
+      <div id="news-feed" class="news-text">Загрузка новостей...</div>
+    </main>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "id": "redact-vox",
+  "name": "RedactVox",
+  "version": "1.0.0",
+  "author": "CoolDude",
+  "tags": ["3D", "Voxel", "Model"],
+  "has_binaries": false,
+  "description": "Легкий 3D-воксельный редактор. Стройте модели из кубов, вращайте сцену и экспортируйте в JSON."
+}

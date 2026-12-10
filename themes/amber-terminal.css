@@ -1,0 +1,10 @@
+:root {
+  --bg-main: #0c0c0c;
+  --bg-panel: #141414;
+  --bg-pill: #1f1f1f;
+  --bg-pill-hover: #2b2b2b;
+  --text-main: #ffb000;
+  --text-muted: #b37b00;
+  --accent: #ffcf40;
+  --border-color: #332300;
+}

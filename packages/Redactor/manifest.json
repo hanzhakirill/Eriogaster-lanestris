@@ -1,0 +1,9 @@
+{
+  "id": "redactor-sdk",
+  "name": "Redactor SDK",
+  "version": "1.0.0",
+  "author": "CoolDude",
+  "tags": ["SDK", "Dev", "Builder"],
+  "has_binaries": false,
+  "description": "Официальный генератор шаблонов для создания новых пакетов и фоновых аддонов RedHub."
+}

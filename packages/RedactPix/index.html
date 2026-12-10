@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { background: #1a2026; color: #e2e8f0; font-family: system-ui; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; gap: 16px; }
+    .toolbar { display: flex; gap: 10px; background: #262f38; padding: 10px 16px; border-radius: 999px; align-items: center; }
+    button { background: #343f4a; color: white; border: none; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+    button:hover { background: #38bdf8; color: #0f172a; }
+    canvas { background: #2b343d; border: 2px solid #3d4854; cursor: crosshair; image-rendering: pixelated; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <input type="color" id="colorPicker" value="#38bdf8">
+    <button id="eraserBtn">Ластик</button>
+    <button id="clearBtn">Очистить</button>
+    <button id="saveBtn">Сохранить PNG</button>
+  </div>
+  <canvas id="canvas" width="320" height="320"></canvas>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const gridSize = 16, pixelSize = canvas.width / gridSize;
+    let isDrawing = false, isEraser = false;
+
+    function drawGrid() {
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      for (let i = 0; i <= gridSize; i++) {
+        ctx.beginPath(); ctx.moveTo(i * pixelSize, 0); ctx.lineTo(i * pixelSize, canvas.height); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i * pixelSize); ctx.lineTo(canvas.width, i * pixelSize); ctx.stroke();
+      }
+    }
+
+    function paint(e) {
+      const rect = canvas.getBoundingClientRect();
+      const x = Math.floor((e.clientX - rect.left) / pixelSize) * pixelSize;
+      const y = Math.floor((e.clientY - rect.top) / pixelSize) * pixelSize;
+      if (isEraser) ctx.clearRect(x, y, pixelSize, pixelSize);
+      else { ctx.fillStyle = document.getElementById('colorPicker').value; ctx.fillRect(x, y, pixelSize, pixelSize); }
+    }
+
+    canvas.onmousedown = (e) => { isDrawing = true; paint(e); };
+    canvas.onmousemove = (e) => { if (isDrawing) paint(e); };
+    window.onmouseup = () => { isDrawing = false; };
+    document.getElementById('colorPicker').oninput = () => { isEraser = false; };
+    document.getElementById('eraserBtn').onclick = () => { isEraser = !isEraser; };
+    document.getElementById('clearBtn').onclick = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); drawGrid(); };
+    document.getElementById('saveBtn').onclick = () => {
+      const link = document.createElement('a');
+      link.download = 'sprite.png';
+      link.href = canvas.toDataURL();
+      link.click();
+    };
+    drawGrid();
+  </script>
+</body>
+</html>

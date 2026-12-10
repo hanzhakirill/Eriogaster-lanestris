@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; user-select: none; }
+    body { background: #1a2026; color: #e2e8f0; width: 100vw; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+    canvas { flex: 1; width: 100%; height: 100%; cursor: crosshair; display: block; }
+    .toolbar {
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 10px; background: #262f38; padding: 8px 16px;
+      border-radius: 999px; border: 1px solid #3d4854; align-items: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    button { background: #343f4a; color: #e2e8f0; border: none; padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 13px; }
+    button:hover { background: #38bdf8; color: #0f172a; }
+    button.active { background: #38bdf8; color: #0f172a; font-weight: 600; }
+    .hint { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #94a3b8; background: #262f38; padding: 6px 14px; border-radius: 999px; border: 1px solid #3d4854; }
+  </style>
+</head>
+<body>
+  <div class="hint">ЛКМ — поставить/удалить куб • Зажать ПКМ или пробел — вращать сцену • Колесико — зум</div>
+  <canvas id="vox-canvas"></canvas>
+  <div class="toolbar">
+    <input type="color" id="vox-color" value="#38bdf8" title="Цвет вокселя">
+    <button id="mode-build" class="active">🧱 Строить</button>
+    <button id="mode-erase">🔨 Удалить</button>
+    <button id="vox-undo">↶ Отмена</button>
+    <button id="vox-clear">🗑️ Очистить</button>
+    <button id="vox-export">💾 .JSON</button>
+  </div>
+  <script src="vox.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+:root {
+  --bg-main: #0a192f;
+  --bg-panel: #0d213f;
+  --bg-pill: transparent;
+  --bg-pill-hover: rgba(100, 255, 218, 0.12);
+  --text-main: #ccd6f6;
+  --text-muted: #8892b0;
+  --accent: #64ffda;
+  --border-color: #1d3b66;
+}
+
+* {
+  font-family: "Consolas", "Courier New", monospace !important;
+  letter-spacing: 0.4px;
+}
+
+/* Переносим левую колонку на правую сторону экрана */
+.app-container {
+  flex-direction: row-reverse !important;
+}
+
+.sidebar {
+  border-right: none !important;
+  border-left: 2px dashed var(--accent) !important;
+}
+
+/* Инженерная сетка на фоне рабочей области */
+.workspace {
+  background-image: 
+    linear-gradient(rgba(100, 255, 218, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(100, 255, 218, 0.06) 1px, transparent 1px) !important;
+  background-size: 28px 28px !important;
+}
+
+/* Контурные кнопки и плашки вместо залитых капсул */
+.package-pill, button {
+  border-radius: 0px !important;
+  border: 1px solid var(--accent) !important;
+  box-shadow: 3px 3px 0px rgba(100, 255, 218, 0.25) !important;
+}
+
+.titlebar {
+  border-bottom: 2px solid var(--accent) !important;
+}

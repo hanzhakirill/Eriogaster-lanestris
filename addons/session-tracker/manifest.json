@@ -1,0 +1,9 @@
+{
+  "id": "session-tracker",
+  "name": "Session & Focus Tracker",
+  "type": "addon",
+  "version": "1.0.0",
+  "author": "CoolDude",
+  "entry": "script.js",
+  "permissions": ["ui.menu", "storage"]
+}

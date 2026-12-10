@@ -1,0 +1,14 @@
+:root {
+  --bg-main: #1b1f23;
+  --bg-panel: #24292e;
+  --bg-pill: #2f363d;
+  --bg-pill-hover: #3b434b;
+  --text-main: #f6f8fa;
+  --text-muted: #959da5;
+  --accent: #2188ff;
+  --border-color: #14171a;
+}
+
+.package-pill, button {
+  border-radius: 4px !important;
+}

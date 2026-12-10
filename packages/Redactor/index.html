@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #1a2026; color: #e2e8f0; padding: 28px; display: flex; justify-content: center; overflow-y: auto; }
+    .container { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 18px; }
+    h1 { font-size: 28px; color: #38bdf8; }
+    p { color: #94a3b8; font-size: 14px; }
+    .card { background: #262f38; border: 1px solid #3d4854; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #cbd5e1; }
+    input, select, textarea {
+      background: #1a2026; border: 1px solid #3d4854; border-radius: 8px;
+      padding: 10px 12px; color: #f8fafc; font-size: 14px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #38bdf8; }
+    .perms { display: flex; gap: 14px; flex-wrap: wrap; }
+    .perms label { flex-direction: row; align-items: center; cursor: pointer; }
+    pre {
+      background: #13181d; border: 1px solid #3d4854; border-radius: 10px;
+      padding: 14px; font-family: Consolas, monospace; font-size: 13px;
+      color: #4ade80; overflow-x: auto; line-height: 1.5;
+    }
+    .actions { display: flex; gap: 12px; }
+    button {
+      background: #38bdf8; color: #0f172a; border: none; padding: 10px 20px;
+      border-radius: 999px; font-weight: 600; cursor: pointer; font-size: 14px;
+    }
+    button.secondary { background: #343f4a; color: #e2e8f0; }
+    button:hover { opacity: 0.9; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div>
+      <h1>Redactor SDK Studio</h1>
+      <p>Заполни параметры нового модуля, чтобы сгенерировать паспорт manifest.json и стартовый шаблон кода.</p>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <label>
+          Тип модуля
+          <select id="mod-type">
+            <option value="package">Package (Полноценный инструмент)</option>
+            <option value="addon">Addon (Фоновый скрипт)</option>
+          </select>
+        </label>
+        <label>
+          Название (отображается в меню)
+          <input type="text" id="mod-name" value="MyCustomTool">
+        </label>
+      </div>
+
+      <div class="row">
+        <label>
+          Уникальный ID (латиницей, без пробелов)
+          <input type="text" id="mod-id" value="my-custom-tool">
+        </label>
+        <label>
+          Автор (@никнейм)
+          <input type="text" id="mod-author" value="CoolDude">
+        </label>
+      </div>
+
+      <div class="row">
+        <label>
+          Версия
+          <input type="text" id="mod-version" value="1.0.0">
+        </label>
+        <label>
+          Теги (через запятую)
+          <input type="text" id="mod-tags" value="Tools, Utility">
+        </label>
+      </div>
+
+      <label>
+        Описание модуля
+        <input type="text" id="mod-desc" value="Мой первый модуль для экосистемы RedHub.">
+      </label>
+
+      <div>
+        <div style="font-size: 13px; color: #cbd5e1; margin-bottom: 8px;">Запрашиваемые права доступа (Permissions):</div>
+        <div class="perms">
+          <label><input type="checkbox" value="fs.read" checked> fs.read (Чтение файлов)</label>
+          <label><input type="checkbox" value="fs.write"> fs.write (Запись файлов)</label>
+          <label><input type="checkbox" value="network"> network (Интернет)</label>
+          <label><input type="checkbox" value="ui.menu"> ui.menu (Кнопки в меню)</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size: 14px; font-weight: 600;">1. Готовый manifest.json</div>
+      <pre id="preview-manifest"></pre>
+      <div class="actions">
+        <button id="dl-manifest">Скачать manifest.json</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="code-title" style="font-size: 14px; font-weight: 600;">2. Стартовый шаблон кода (index.html)</div>
+      <pre id="preview-code"></pre>
+      <div class="actions">
+        <button id="dl-code" class="secondary">Скачать файл кода</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const inputs = ['mod-type', 'mod-name', 'mod-id', 'mod-author', 'mod-version', 'mod-tags', 'mod-desc'];
+
+    function getManifestObj() {
+      const type = document.getElementById('mod-type').value;
+      const perms = Array.from(document.querySelectorAll('.perms input:checked')).map(cb => cb.value);
+      const tags = document.getElementById('mod-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+
+      const obj = {
+        id: document.getElementById('mod-id').value.trim() || 'custom-mod',
+        name: document.getElementById('mod-name').value.trim() || 'Custom Mod',
+        type: type,
+        version: document.getElementById('mod-version').value.trim() || '1.0.0',
+        author: document.getElementById('mod-author').value.trim() || 'Developer',
+        tags: tags,
+        has_binaries: false,
+        permissions: perms,
+        description: document.getElementById('mod-desc').value.trim()
+      };
+      if (type === 'addon') obj.entry = 'script.js';
+      return obj;
+    }
+
+    function getStarterCode() {
+      const type = document.getElementById('mod-type').value;
+      const name = document.getElementById('mod-name').value.trim() || 'Custom Mod';
+
+      if (type === 'package') {
+        return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { background: #1e242b; color: #e2e8f0; font-family: system-ui; padding: 24px; }
+    button { background: #38bdf8; color: #0f172a; border: none; padding: 8px 16px; border-radius: 999px; cursor: pointer; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>${name}</h1>
+  <p>Этот пакет создан в Redactor SDK Studio.</p>
+  <button onclick="alert('Работает!')">Тест действия</button>
+</body>
+</html>`;
+      } else {
+        return `(function () {
+  // Фоновый скрипт аддона "${name}"
+  if (window.RedHub) {
+    window.RedHub.addMenuButton('[${name}]', () => {
+      alert('Аддон ${name} запущен через RedHub API!');
+    });
+  }
+})();`;
+      }
+    }
+
+    function updatePreview() {
+      const type = document.getElementById('mod-type').value;
+      document.getElementById('code-title').textContent = type === 'package'
+        ? '2. Стартовый шаблон кода (index.html)'
+        : '2. Стартовый шаблон кода (script.js)';
+
+      document.getElementById('preview-manifest').textContent = JSON.stringify(getManifestObj(), null, 2);
+      document.getElementById('preview-code').textContent = getStarterCode();
+    }
+
+    function downloadFile(filename, content) {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    inputs.forEach(id => document.getElementById(id).addEventListener('input', updatePreview));
+    document.querySelectorAll('.perms input').forEach(cb => cb.addEventListener('change', updatePreview));
+
+    document.getElementById('dl-manifest').onclick = () => {
+      downloadFile('manifest.json', JSON.stringify(getManifestObj(), null, 2));
+    };
+
+    document.getElementById('dl-code').onclick = () => {
+      const isPkg = document.getElementById('mod-type').value === 'package';
+      downloadFile(isPkg ? 'index.html' : 'script.js', getStarterCode());
+    };
+
+    updatePreview();
+  </script>
+</body>
+</html>
