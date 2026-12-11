@@ -30,6 +30,14 @@ function scanForBinaries(dirPath) {
 }
 
 function createWindow() {
+    ipcMain.handle('save-custom-theme', (event, fileName, cssContent) => {
+    const safeName = fileName.replace(/[^a-zA-Z0-9_-]/g, '') || 'custom-theme';
+    const finalName = safeName.endsWith('.css') ? safeName : `${safeName}.css`;
+    const destPath = path.join(ensureDir('themes'), finalName);
+    fs.writeFileSync(destPath, cssContent, 'utf-8');
+    return { success: true, fileName: finalName };
+  });
+
   const win = new BrowserWindow({
     width: 1200,
     height: 750,
@@ -38,6 +46,7 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       webviewTag: true
     }
+    
   });
 
   win.loadFile('index.html');
@@ -116,6 +125,35 @@ function createWindow() {
 
   ipcMain.handle('get-themes-dir', () => ensureDir('themes'));
   ipcMain.on('open-themes-folder', () => shell.openPath(ensureDir('themes')));
+
+    ipcMain.handle('set-module-media', async (event, folderPath, mediaType) => {
+    // mediaType = 'icon' или 'banner'
+    const result = await dialog.showOpenDialog(win, {
+      title: `Выберите изображение для ${mediaType === 'banner' ? 'баннера' : 'иконки'}`,
+      filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'svg'] }],
+      properties: ['openFile']
+    });
+
+    if (result.canceled || result.filePaths.length === 0) return { success: false };
+
+    const srcFile = result.filePaths[0];
+    const ext = path.extname(srcFile);
+    const targetFileName = `${mediaType}${ext}`;
+    const destFile = path.join(folderPath, targetFileName);
+
+    fs.copyFileSync(srcFile, destFile);
+
+    // Обновляем manifest.json, чтобы сохранить имя файла
+    const manifestPath = path.join(folderPath, 'manifest.json');
+    if (fs.existsSync(manifestPath)) {
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+      manifest[mediaType] = targetFileName;
+      fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf-8');
+    }
+
+    return { success: true, fileName: targetFileName };
+  });
+
 }
 
 app.whenReady().then(createWindow);

@@ -136,29 +136,43 @@ function renderBoard() {
 }
 
 function renderConnections() {
-  svg.innerHTML = '';
+  let pathsHTML = '';
   connections.forEach((conn, idx) => {
     const elA = document.querySelector(`.node-card[data-id="${conn.fromId}"]`);
     const elB = document.querySelector(`.node-card[data-id="${conn.toId}"]`);
     if (!elA || !elB) return;
 
-    const x1 = parseFloat(elA.style.left) + elA.offsetWidth / 2 + 2000;
+    const leftA = parseFloat(elA.style.left);
+    const leftB = parseFloat(elB.style.left);
+    const centerA = leftA + elA.offsetWidth / 2;
+    const centerB = leftB + elB.offsetWidth / 2;
+
+    // Если карточка B правее A — берем правую точку A и левую точку B (и наоборот)
+    const isBOnRight = centerB >= centerA;
+    const x1 = (isBOnRight ? leftA + elA.offsetWidth : leftA) + 2000;
     const y1 = parseFloat(elA.style.top) + elA.offsetHeight / 2 + 2000;
-    const x2 = parseFloat(elB.style.left) + elB.offsetWidth / 2 + 2000;
+
+    const x2 = (isBOnRight ? leftB : leftB + elB.offsetWidth) + 2000;
     const y2 = parseFloat(elB.style.top) + elB.offsetHeight / 2 + 2000;
 
-    const path = document.createElementNS('http://w3.org', 'path');
-    const dx = Math.abs(x2 - x1) * 0.5;
-    path.setAttribute('d', `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`);
-    path.setAttribute('fill', 'none');
-    path.setAttribute('stroke', '#38bdf8');
-    path.setAttribute('stroke-width', '2.5');
-    path.style.pointerEvents = 'stroke';
-    path.style.cursor = 'pointer';
-    path.onclick = () => { saveHistory(); connections.splice(idx, 1); renderConnections(); };
-    svg.appendChild(path);
+    const dir = isBOnRight ? 1 : -1;
+    const dx = Math.max(40, Math.abs(x2 - x1) * 0.5) * dir;
+    const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+
+    pathsHTML += `<path data-idx="${idx}" d="${d}" fill="none" stroke="var(--accent, #38bdf8)" stroke-width="3" style="pointer-events: stroke; cursor: pointer;"></path>`;
+  });
+
+  svg.innerHTML = pathsHTML;
+
+  svg.querySelectorAll('path').forEach(path => {
+    path.onclick = () => {
+      saveHistory();
+      connections.splice(Number(path.dataset.idx), 1);
+      renderConnections();
+    };
   });
 }
+
 
 // --- КАРТИНКИ (Кнопка, Drag&Drop, Ctrl+V) ---
 function addImageNode(src) {
@@ -229,21 +243,171 @@ document.getElementById('center-btn').onclick = () => {
 
 const rocketBtn = document.getElementById('rocket-btn');
 let rocketTimer = null;
+
+function launchRocketExplosion() {
+  saveHistory();
+
+  const rect = rocketBtn.getBoundingClientRect();
+  const startX = rect.left + rect.width / 2;
+  const startY = rect.top + rect.height / 2;
+  const targetX = window.innerWidth / 2;
+  const targetY = window.innerHeight / 2;
+
+  const rocket = document.createElement('div');
+  rocket.className = 'flying-rocket';
+  rocket.style.transformOrigin = '50% 15%';
+  rocket.innerHTML = `
+    <svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2.5c-3.5 3.5-5 8-5 12h10c0-4-1.5-8.5-5-12z"/>
+      <path d="M7 14.5l-3 3v2.5l4.5-1.5M17 14.5l3 3v2.5l-4.5-1.5" opacity="0.8"/>
+      <circle cx="12" cy="10" r="1.8" fill="#0f172a"/>
+      <path d="M9.5 16.5L12 22l2.5-5.5z" fill="#fbbf24"/>
+    </svg>
+  `;
+  document.body.appendChild(rocket);
+
+  const duration = 680;
+  const wobbleAmp = (Math.random() > 0.5 ? 1 : -1) * (55 + Math.random() * 45);
+  const wobbleFreq = 2.5 + Math.random() * 1.5;
+  const startTime = performance.now();
+
+  let prevX = startX;
+  let prevY = startY;
+
+  function animateFlight(now) {
+    const elapsed = now - startTime;
+    const t = Math.min(elapsed / duration, 1);
+    const ease = t * t;
+
+    const baseX = startX + (targetX - startX) * ease;
+    const baseY = startY + (targetY - startY) * ease;
+
+    const dxLine = targetX - startX;
+    const dyLine = targetY - startY;
+    const len = Math.hypot(dxLine, dyLine) || 1;
+    const perpX = -dyLine / len;
+    const perpY = dxLine / len;
+
+    const offset = Math.sin(t * Math.PI * wobbleFreq) * Math.sin(t * Math.PI) * wobbleAmp;
+    const curX = baseX + perpX * offset;
+    const curY = baseY + perpY * offset;
+
+    const moveAngle = Math.atan2(curY - prevY, curX - prevX) * (180 / Math.PI) + 90;
+    const currentScale = 1 + ease * 1.2;
+
+    rocket.style.left = curX + 'px';
+    rocket.style.top = curY + 'px';
+    rocket.style.transform = `translate(-50%, -15%) rotate(${moveAngle}deg) scale(${currentScale})`;
+
+    if (Math.random() > 0.45) {
+      const trail = document.createElement('div');
+      trail.style.cssText = `
+        position: fixed; left: ${curX}px; top: ${curY}px; width: 6px; height: 6px;
+        border-radius: 50%; background: #fbbf24; pointer-events: none; z-index: 9997;
+        transition: opacity 0.35s, transform 0.35s;
+      `;
+      document.body.appendChild(trail);
+      requestAnimationFrame(() => {
+        trail.style.opacity = '0';
+        trail.style.transform = 'scale(0.1)';
+      });
+      setTimeout(() => trail.remove(), 360);
+    }
+
+    prevX = curX;
+    prevY = curY;
+
+    if (t < 1) {
+      requestAnimationFrame(animateFlight);
+    } else {
+      rocket.remove();
+
+      document.body.classList.add('exploding');
+      setTimeout(() => document.body.classList.remove('exploding'), 500);
+
+      const wave = document.createElement('div');
+      wave.className = 'shockwave';
+      document.body.appendChild(wave);
+      setTimeout(() => wave.remove(), 700);
+
+      const colors = ['#f43f5e', '#38bdf8', '#fbbf24', '#a855f7', '#ffffff'];
+      for (let i = 0; i < 32; i++) {
+        const spark = document.createElement('div');
+        spark.className = 'spark-particle';
+        spark.style.background = colors[i % colors.length];
+        document.body.appendChild(spark);
+
+        const angle = (Math.PI * 2 * i) / 32 + (Math.random() - 0.5) * 0.3;
+        const dist = 180 + Math.random() * 400;
+        const sx = Math.cos(angle) * dist;
+        const sy = Math.sin(angle) * dist;
+
+        requestAnimationFrame(() => {
+          spark.style.transform = `translate(${sx}px, ${sy}px) rotate(${Math.random() * 360}deg) scale(0.2)`;
+          spark.style.opacity = '0';
+        });
+        setTimeout(() => spark.remove(), 650);
+      }
+
+      svg.innerHTML = '';
+      const cards = document.querySelectorAll('.node-card');
+      cards.forEach(card => {
+        const cRect = card.getBoundingClientRect();
+        const angle = Math.atan2(cRect.top - targetY, cRect.left - targetX);
+        const flyX = Math.cos(angle) * 950;
+        const flyY = Math.sin(angle) * 950;
+        card.style.transition = 'transform 0.55s ease-in, opacity 0.55s ease-in';
+        card.style.transform = `translate(${flyX}px, ${flyY}px) rotate(${(Math.random() - 0.5) * 180}deg) scale(0.4)`;
+        card.style.opacity = '0';
+      });
+
+      setTimeout(() => {
+        nodesData = [];
+        connections = [];
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        renderBoard();
+      }, 520);
+    }
+  }
+
+  requestAnimationFrame(animateFlight);
+}
+
 rocketBtn.onmousedown = () => {
   rocketBtn.classList.add('charging');
   rocketTimer = setTimeout(() => {
-    saveHistory();
-    nodesData = [];
-    connections = [];
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    renderBoard();
     rocketBtn.classList.remove('charging');
+    launchRocketExplosion();
   }, 1000);
 };
+rocketBtn.onmouseup = rocketBtn.onmouseleave = () => {
+  clearTimeout(rocketTimer);
+  rocketBtn.classList.remove('charging');
+};
+
+
+rocketBtn.onmousedown = () => {
+  rocketBtn.classList.add('charging');
+  rocketTimer = setTimeout(() => {
+    rocketBtn.classList.remove('charging');
+    launchRocketExplosion();
+  }, 1000);
+};
+rocketBtn.onmouseup = rocketBtn.onmouseleave = () => {
+  clearTimeout(rocketTimer);
+  rocketBtn.classList.remove('charging');
+};
+
+
 rocketBtn.onmouseup = rocketBtn.onmouseleave = () => { clearTimeout(rocketTimer); rocketBtn.classList.remove('charging'); };
 
 document.getElementById('save-json').onclick = () => {
-  const blob = new Blob([JSON.stringify({ nodes: nodesData, connections }, null, 2)], { type: 'application/json' });
+  const payload = {
+    nodes: nodesData,
+    connections: connections,
+    drawing: canvas.toDataURL('image/png')
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'workspace.json';
@@ -261,7 +425,15 @@ fileInput.onchange = (e) => {
     const data = JSON.parse(ev.target.result);
     nodesData = data.nodes || [];
     connections = data.connections || [];
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (data.drawing) {
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, 0, 0);
+      img.src = data.drawing;
+    }
     renderBoard();
   };
   reader.readAsText(file);
 };
+

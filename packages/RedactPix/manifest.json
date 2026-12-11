@@ -3,6 +3,11 @@
   "name": "RedactPix",
   "version": "1.0.0",
   "author": "CoolDude",
-  "tags": ["Art", "Pixel"],
-  "has_binaries": false
+  "tags": [
+    "Art",
+    "Pixel"
+  ],
+  "has_binaries": false,
+  "banner": "banner.jpg",
+  "icon": "icon.jpeg"
 }

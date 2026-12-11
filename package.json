@@ -1,12 +1,14 @@
 {
   "name": "lanestris",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Open-source modular desktop hub",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder --win portable"
+    "build": "electron-builder",
+    "build:win": "electron-builder --win dir"
   },
+
   "build": {
     "appId": "com.lanestris.desktop",
     "productName": "Lanestris",
@@ -16,14 +18,11 @@
       "index.html",
       "style.css",
       "renderer.js",
-      "package.json"
+      "package.json",
+      "assets/**/*"
     ],
     "win": {
-      "target": "portable"
+      "target": "dir"
     }
-  },
-  "devDependencies": {
-    "electron": "^45.7.0",
-    "electron-builder": "^26.0.12"
   }
 }
